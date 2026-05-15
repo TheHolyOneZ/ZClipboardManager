@@ -1,0 +1,36 @@
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.input {
+  width: 100%;
+  padding: 9px 36px 9px 34px;
+  font-size: 13px;
+  border-radius: var(--radius-md);
+}
+
+.clear {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 2px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.clear:hover {
+  color: var(--text-secondary);
+}
