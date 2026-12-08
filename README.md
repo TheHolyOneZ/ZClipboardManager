@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="image.png" alt="Clipboard Manager Screenshot" width="680" style="border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);" />
+<img src="image.png" alt="Clipboard Manager: the history list with a code snippet, a screenshot and a link" width="680" />
 
 <br/>
 <br/>
 
 # Clipboard Manager
 
-**A modern, cross-platform clipboard manager built with Tauri v2, React, and Rust.**
+**A keyboard-first clipboard history for Windows, macOS and Linux, built with Tauri v2, React and Rust.**
 
 <br/>
 
@@ -24,17 +24,20 @@
 
 ## Features
 
-- **Real-time capture** — monitors your clipboard every 500 ms using native OS APIs (no external tools required)
-- **Text, URLs, code, HTML and images** — automatically classifies every item by content type
-- **Smart deduplication** — SHA-256 hashing ensures the same content is never stored twice
-- **Full-text search** — debounced search across all stored items
-- **Favorites** — star items to pin them and protect them from pruning
-- **One-click re-copy** — hover any card and click **Copy** to restore it to the clipboard instantly
-- **System tray** — lives in your tray, always out of your way
-- **Global shortcut** — <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (configurable) to summon the window from anywhere
-- **Glassmorphism UI** — translucent dark interface with platform-native blur effects
-- **Platform-aware title bar** — traffic lights on the left for macOS, slim controls on the right for Windows/Linux
-- **Persistent history** — SQLite database survives restarts, stores up to 2 000 items (configurable)
+- **Captures what you copy**: text, links, code, HTML and images, checked every 500 ms with native clipboard APIs (no `xclip`, `xsel` or `wl-clipboard` needed)
+- **Sorted by type**: every item is classified as text, link, code, HTML or image, with live counts per type in the sidebar
+- **Keyboard first**: open it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, move with the arrow keys, press <kbd>Enter</kbd> to copy, start typing to search
+- **Search**: a plain substring search over the full text of every item (images are found by their size, not their pixel data)
+- **No duplicates**: an item is stored once, by its SHA-256 hash over the full text or every pixel of the image. Copying it again moves it back to the top
+- **Favourites**: keep items for good; favourites are never pruned and survive "Clear history"
+- **Undo**: deleting an item or clearing the history can be undone for a few seconds
+- **Images**: small thumbnails with their size; the full image is only loaded when you copy it back
+- **Password managers respected**: items marked as secret by a password manager are not saved (see Privacy)
+- **Pause capture** from the tray menu or the sidebar, for when you copy something you do not want kept
+- **Configurable shortcut**: record a new one in Settings; it is checked and registered right away
+- **System tray**: closing the window hides it, capture keeps running; Quit is in the tray menu
+- **Light and dark themes**, or follow the system
+- **History size**: keep between 50 and 2 000 items; the whole history can be scrolled and searched
 
 ---
 
@@ -42,14 +45,14 @@
 
 | Feature | Windows 10/11 | macOS 12+ | Linux (X11) | Linux (Wayland) |
 |---|:---:|:---:|:---:|:---:|
-| Clipboard monitoring | ✅ | ✅ | ✅ | ✅ |
-| Image capture | ✅ | ✅ | ✅ | ✅ |
-| System tray | ✅ | ✅ | ✅ | ✅ |
-| Global shortcut | ✅ | ✅ | ✅ | ✅ |
-| Window blur / vibrancy | ✅ Acrylic | ✅ NSVisualEffect | CSS fallback | CSS fallback |
-| Native title bar layout | Right-side controls | Left-side traffic lights | Right-side controls | Right-side controls |
+| Clipboard monitoring | ✅ | ✅ | ✅ | ⚠️ needs data-control (see below) |
+| Image capture | ✅ | ✅ | ✅ | ⚠️ same as above |
+| System tray | ✅ | ✅ | ✅ | ✅ with an AppIndicator host |
+| Global shortcut | ✅ | ✅ | ✅ | ⚠️ only while an X11/XWayland app has focus |
+| Skips password-manager secrets | ✅ | ✅ | ✅ KDE hint | ✅ KDE hint |
+| Title bar layout | Right-side controls | Left-side traffic lights | Right-side controls | Right-side controls |
 
-> **Linux note:** The app uses `arboard` which communicates directly with X11 or Wayland — no `xclip`, `xsel`, or `wl-clipboard` installation required.
+> **Wayland:** reading the clipboard in the background needs a compositor with the `wlr-data-control` or `ext-data-control` protocol (KDE Plasma, Sway, Hyprland and other wlroots compositors have it; GNOME does not). Without it the app falls back to the XWayland clipboard, which only sees copies made in X11 apps. The global shortcut uses X11 key grabs, so on Wayland it only fires while an XWayland window has focus; bind a desktop shortcut that runs the app instead, or use the tray icon.
 
 ---
 
@@ -171,29 +174,41 @@ pnpm tauri build
 
 | Action | How |
 |---|---|
-| **Open / close** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> from anywhere, or click the tray icon |
-| **Search** | Type in the search bar — results update as you type |
-| **Filter by type** | Click a category in the left sidebar |
-| **Copy an item** | Hover a card → click **Copy** |
-| **Favorite an item** | Hover a card → click the ⭐ button |
-| **Delete an item** | Hover a card → click the 🗑 button |
-| **Settings** | Click ⚙ in the title bar |
-| **Quit** | Right-click the tray icon → Quit |
+| **Show or hide** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> from anywhere (or the shortcut you set), or click the tray icon |
+| **Move** | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> |
+| **Copy** | <kbd>Enter</kbd> copies the selected item. Double-click or the copy button work too. The window stays open unless you turn on **Hide after copying with Enter** |
+| **Search** | Just start typing, or <kbd>Ctrl</kbd>+<kbd>F</kbd>. <kbd>Esc</kbd> clears the search |
+| **Filter by type** | Click a type in the sidebar |
+| **Favourite** | <kbd>Ctrl</kbd>+<kbd>D</kbd>, or the star button on a row |
+| **Delete** | <kbd>Del</kbd>, or the bin button on a row. <kbd>Ctrl</kbd>+<kbd>Z</kbd> or **Undo** brings it back |
+| **Hide** | <kbd>Esc</kbd> (with an empty search) or the close button. Capture keeps running |
+| **Pause capture** | **Pause capture** in the sidebar or the tray menu |
+| **Settings** | <kbd>Ctrl</kbd>+<kbd>,</kbd> or the gear in the title bar |
+| **Quit** | Tray icon menu, **Quit** |
+
+On macOS use <kbd>Cmd</kbd> where the table says <kbd>Ctrl</kbd>.
 
 ---
 
 ## Configuration
 
-Open **Settings** (⚙ in the title bar) to configure:
+Open **Settings** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) to change:
 
-| Setting | Default | Description |
+| Setting | Default | What it does |
 |---|---|---|
-| Max items stored | `500` | History size before oldest items are pruned (50–2000) |
-| Global shortcut | `Ctrl+Shift+V` | Keyboard combination to toggle the window |
-| Start minimized | off | Launch silently into the tray on login |
-| Sound on capture | off | Play a click sound when a new item is saved |
+| Keep up to | `500` | How many items are kept (50 to 2 000). Older ones drop off at the next copy; favourites always stay |
+| Show and hide this window | `Ctrl+Shift+V` | Click the keys and press a new combination. It needs Ctrl, Alt, Shift or Super (function keys work alone). If another app already uses it, you are told and the old one stays |
+| Hide after copying with Enter | off | <kbd>Enter</kbd> copies and hides the window; <kbd>Shift</kbd>+<kbd>Enter</kbd>, double-click and the copy button still keep it open. On Wayland the shortcut may not bring the window back, so use the tray icon |
+| Start hidden | off | The app starts in the tray without opening the window |
+| Theme | System | System, Light or Dark |
 
-**Database location:**
+Settings also has **Clear history** (favourites stay) and **Clear everything**. Both ask first and can be undone for a few seconds.
+
+---
+
+## Privacy
+
+Your history stays on your computer and is never sent anywhere. It is stored **as plain text** (images as PNG data) in an SQLite database:
 
 | Platform | Path |
 |---|---|
@@ -201,35 +216,42 @@ Open **Settings** (⚙ in the title bar) to configure:
 | macOS | `~/Library/Application Support/clipboard-manager/history.db` |
 | Windows | `%APPDATA%\clipboard-manager\history.db` |
 
+On Linux and macOS the folder is created readable only by you (`0700`) and the database file as `0600`. The file is not encrypted, so anyone who can read your user files can read your history. Deleted items are overwritten in the database file (`secure_delete`).
+
+Items a password manager marks as secret are not saved: `org.nspasteboard.ConcealedType` and `TransientType` on macOS, `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore` and `CanIncludeInClipboardHistory = 0` on Windows, and `x-kde-passwordManagerHint` on Linux (set by KeePassXC and KDE apps). A password manager that sets none of these is captured like any other app, so use **Pause capture** when in doubt.
+
 ---
 
 ## Architecture
 
 ```
-clipboard-manager/
+ZClipboardManager/
 ├── src/                            # React + TypeScript frontend
+│   ├── App.tsx                     # Layout, keyboard model, actions
 │   ├── components/
-│   │   ├── TitleBar.tsx            # Platform-aware title bar
-│   │   ├── Sidebar.tsx             # Category filter navigation
-│   │   ├── SearchBar.tsx           # Debounced search input
-│   │   ├── ClipboardList.tsx       # Scrollable item list
-│   │   ├── ClipboardCard.tsx       # Item card with hover actions
-│   │   └── SettingsPanel.tsx       # Settings modal
-│   ├── hooks/
-│   │   ├── useClipboardHistory.ts  # Tauri event listener + CRUD
-│   │   └── useSearch.ts            # Debounced search state
-│   ├── styles/
-│   │   ├── globals.css             # CSS custom properties + Inter font
-│   │   └── glass.css               # Glassmorphism utility classes
-│   └── types/clipboard.ts          # Shared TypeScript types
-└── src-tauri/                      # Rust backend
-    └── src/
-        ├── main.rs                 # Entry point
-        ├── lib.rs                  # Tauri setup: tray, shortcuts, vibrancy
-        ├── clipboard_monitor.rs    # 500 ms polling → Tauri events
-        ├── storage.rs              # SQLite CRUD (fully parameterized)
-        └── commands.rs             # IPC commands exposed to frontend
+│   │   ├── TitleBar.tsx            # Custom title bar, window buttons
+│   │   ├── Sidebar.tsx             # Type filters with counts, pause capture
+│   │   ├── SearchField.tsx         # Search input
+│   │   ├── HistoryList.tsx         # Rows, selection, empty and loading states
+│   │   ├── KeyStrip.tsx            # Keyboard hints under the list
+│   │   ├── SettingsDialog.tsx      # Settings, shortcut recorder, clear history
+│   │   ├── AboutDialog.tsx         # Version, data location, keyboard reference
+│   │   └── ui/                     # Buttons, switch, segmented control, dialog, toasts
+│   ├── hooks/                      # History paging and live updates, search debounce
+│   ├── lib/                        # IPC wrappers, formatting, motion (GSAP)
+│   ├── styles/                     # Design tokens and base styles
+│   └── dev/mock.ts                 # Browser mock backend (dev server only)
+└── src-tauri/src/                  # Rust backend
+    ├── lib.rs                      # Tauri setup, tray, window toggle, pause
+    ├── hotkey.rs                   # Global shortcut parsing and registration
+    ├── clipboard_monitor.rs        # 500 ms polling, change detection
+    ├── concealed.rs                # Password-manager secret markers per platform
+    ├── media.rs                    # Previews, hashing, PNG and thumbnails
+    ├── storage.rs                  # SQLite (parameterised), paging, undo trash
+    └── commands.rs                 # IPC commands for the frontend
 ```
+
+Run the frontend alone in a browser with `pnpm dev`: outside Tauri it loads a mock backend with sample data (`?empty`, `?loading`, `?error`, `?paused` and `?hide` switch states). `cargo test` in `src-tauri` runs the Rust tests.
 
 ---
 
@@ -241,20 +263,20 @@ clipboard-manager/
 | Frontend | [React 19](https://react.dev) + [TypeScript 5](https://www.typescriptlang.org) |
 | Build tool | [Vite 7](https://vite.dev) |
 | Package manager | [pnpm](https://pnpm.io) |
-| Styling | CSS Modules + custom glassmorphism design system |
-| Icons | [Lucide React](https://lucide.dev) |
-| Font | [Inter](https://rsms.me/inter/) via @fontsource |
-| Clipboard access | [arboard](https://github.com/1Password/arboard) — native X11 / Wayland / AppKit / WinAPI |
+| Styling | CSS Modules on one token file (light and dark themes) |
+| Motion | [GSAP](https://gsap.com) |
+| Icons | [Lucide](https://lucide.dev) |
+| Fonts | [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) and [Recursive Mono](https://www.recursive.design), self-hosted via Fontsource |
+| Clipboard access | [arboard](https://github.com/1Password/arboard), native X11 / Wayland / AppKit / WinAPI |
 | Database | SQLite via [rusqlite](https://github.com/rusqlite/rusqlite) (bundled) |
 | Hashing | SHA-256 via [sha2](https://github.com/RustCrypto/hashes) |
 | Image encoding | [image](https://github.com/image-rs/image) crate |
-| Window effects | [window-vibrancy](https://github.com/tauri-apps/window-vibrancy) |
 
 ---
 
 ## License
 
-GPL-3.0 — see [LICENSE](LICENSE) for details. © TheHolyOneZ
+GPL-3.0, see [LICENSE](LICENSE). © TheHolyOneZ
 
 ---
 

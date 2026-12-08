@@ -506,22 +506,26 @@ dependencies = [
 
 [[package]]
 name = "clipboard-manager"
-version = "0.1.0"
+version = "1.0.1"
 dependencies = [
  "arboard",
  "base64 0.22.1",
+ "clipboard-win",
  "hex",
  "image",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "rusqlite",
  "serde",
  "serde_json",
  "sha2",
  "tauri",
  "tauri-build",
- "tauri-plugin-clipboard-manager",
  "tauri-plugin-global-shortcut",
  "tauri-plugin-opener",
- "window-vibrancy",
+ "wl-clipboard-rs",
+ "x11rb",
 ]
 
 [[package]]
@@ -3692,21 +3696,6 @@ dependencies = [
  "serde_json",
  "tauri-utils",
  "walkdir",
-]
-
-[[package]]
-name = "tauri-plugin-clipboard-manager"
-version = "2.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "206dc20af4ed210748ba945c2774e60fd0acd52b9a73a028402caf809e9b6ecf"
-dependencies = [
- "arboard",
- "log",
- "serde",
- "serde_json",
- "tauri",
- "tauri-plugin",
- "thiserror 2.0.18",
 ]
 
 [[package]]

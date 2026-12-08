@@ -1,35 +1,50 @@
 .root {
-  height: 100vh;
-  width: 100vw;
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--bg-base);
-  border-radius: 12px;
+  height: 100vh;
+  width: 100vw;
   overflow: hidden;
-  border: 1px solid var(--border-glass);
+  background: var(--ground);
+  border-radius: var(--r-window);
+  box-shadow: var(--ring-2);
+}
+
+.root[data-maximized="true"] {
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .body {
   flex: 1;
   display: flex;
-  overflow: hidden;
+  min-height: 0;
 }
 
 .main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   min-width: 0;
+  margin: 0 6px 6px 0;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  box-shadow: var(--ring-1);
+  overflow: hidden;
+}
+
+.root[data-maximized="true"] .main {
+  margin: 0;
+  border-radius: var(--r-md) 0 0 0;
 }
 
 .searchRow {
-  padding: 12px 16px 10px;
-  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  padding: 10px 12px 8px;
 }
 
-.listWrapper {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px 0;
+@media (max-width: 719px) {
+  .main {
+    margin-left: 0;
+  }
 }

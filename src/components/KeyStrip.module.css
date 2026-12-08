@@ -1,0 +1,52 @@
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0 14px 0 16px;
+  border-top: 1px solid var(--line-1);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  container-type: inline-size;
+  container-name: strip;
+}
+
+.hints {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.hints li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@container strip (max-width: 560px) {
+  .optional3 {
+    display: none !important;
+  }
+}
+
+@container strip (max-width: 470px) {
+  .optional2 {
+    display: none !important;
+  }
+}
+
+@container strip (max-width: 360px) {
+  .optional {
+    display: none !important;
+  }
+}
